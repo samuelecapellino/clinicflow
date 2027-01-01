@@ -75,68 +75,68 @@ class PermissionSeeder extends Seeder
             ],
 
             [
-    'name' => 'Visualizzare sale',
-    'slug' => 'rooms.view',
-    'description' => 'Consultare le sale e le poltrone dello studio.',
-],
-[
-    'name' => 'Creare sale',
-    'slug' => 'rooms.create',
-    'description' => 'Registrare nuove sale e poltrone.',
-],
-[
-    'name' => 'Modificare sale',
-    'slug' => 'rooms.update',
-    'description' => 'Modificare le informazioni delle sale.',
-],
-[
-    'name' => 'Aggiornare stato sale',
-    'slug' => 'rooms.status.update',
-    'description' => 'Attivare o disattivare le sale dello studio.',
-],
+                'name' => 'Visualizzare sale',
+                'slug' => 'rooms.view',
+                'description' => 'Consultare le sale e le poltrone dello studio.',
+            ],
+            [
+                'name' => 'Creare sale',
+                'slug' => 'rooms.create',
+                'description' => 'Registrare nuove sale e poltrone.',
+            ],
+            [
+                'name' => 'Modificare sale',
+                'slug' => 'rooms.update',
+                'description' => 'Modificare le informazioni delle sale.',
+            ],
+            [
+                'name' => 'Aggiornare stato sale',
+                'slug' => 'rooms.status.update',
+                'description' => 'Attivare o disattivare le sale dello studio.',
+            ],
 
-// Equipment management permissions.
-[
-    'name' => 'Visualizzare attrezzature',
-    'slug' => 'equipment.view',
-    'description' => 'Consultare il catalogo delle attrezzature dello studio.',
-],
-[
-    'name' => 'Registrare attrezzature',
-    'slug' => 'equipment.create',
-    'description' => 'Registrare nuove attrezzature.',
-],
-[
-    'name' => 'Modificare attrezzature',
-    'slug' => 'equipment.update',
-    'description' => 'Modificare le informazioni delle attrezzature.',
-],
-[
-    'name' => 'Aggiornare stato attrezzature',
-    'slug' => 'equipment.status.update',
-    'description' => 'Aggiornare lo stato operativo delle attrezzature.',
-],
-// Equipment maintenance permissions.
-[
-    'name' => 'Visualizzare manutenzioni',
-    'slug' => 'equipment.maintenance.view',
-    'description' => 'Consultare manutenzioni, guasti e storico degli interventi.',
-],
-[
-    'name' => 'Registrare manutenzioni',
-    'slug' => 'equipment.maintenance.create',
-    'description' => 'Programmare interventi e segnalare guasti.',
-],
-[
-    'name' => 'Modificare manutenzioni',
-    'slug' => 'equipment.maintenance.update',
-    'description' => 'Modificare gli interventi segnalati o programmati.',
-],
-[
-    'name' => 'Aggiornare stato manutenzioni',
-    'slug' => 'equipment.maintenance.status.update',
-    'description' => 'Gestire il ciclo di vita delle manutenzioni.',
-],
+            // Equipment management permissions.
+            [
+                'name' => 'Visualizzare attrezzature',
+                'slug' => 'equipment.view',
+                'description' => 'Consultare il catalogo delle attrezzature dello studio.',
+            ],
+            [
+                'name' => 'Registrare attrezzature',
+                'slug' => 'equipment.create',
+                'description' => 'Registrare nuove attrezzature.',
+            ],
+            [
+                'name' => 'Modificare attrezzature',
+                'slug' => 'equipment.update',
+                'description' => 'Modificare le informazioni delle attrezzature.',
+            ],
+            [
+                'name' => 'Aggiornare stato attrezzature',
+                'slug' => 'equipment.status.update',
+                'description' => 'Aggiornare lo stato operativo delle attrezzature.',
+            ],
+            // Equipment maintenance permissions.
+            [
+                'name' => 'Visualizzare manutenzioni',
+                'slug' => 'equipment.maintenance.view',
+                'description' => 'Consultare manutenzioni, guasti e storico degli interventi.',
+            ],
+            [
+                'name' => 'Registrare manutenzioni',
+                'slug' => 'equipment.maintenance.create',
+                'description' => 'Programmare interventi e segnalare guasti.',
+            ],
+            [
+                'name' => 'Modificare manutenzioni',
+                'slug' => 'equipment.maintenance.update',
+                'description' => 'Modificare gli interventi segnalati o programmati.',
+            ],
+            [
+                'name' => 'Aggiornare stato manutenzioni',
+                'slug' => 'equipment.maintenance.status.update',
+                'description' => 'Gestire il ciclo di vita delle manutenzioni.',
+            ],
 
             // Patient CRM permissions.
             [
@@ -163,6 +163,43 @@ class PermissionSeeder extends Seeder
                 'name' => 'Ripristinare pazienti',
                 'slug' => 'patients.restore',
                 'description' => 'Ripristinare le anagrafiche archiviate.',
+            ],
+
+            // Inventory management permissions.
+            [
+                'name' => 'Visualizzare magazzino',
+                'slug' => 'inventory.view',
+                'description' => 'Consultare prodotti, categorie e disponibilità del magazzino.',
+            ],
+            [
+                'name' => 'Registrare prodotti',
+                'slug' => 'inventory.items.create',
+                'description' => 'Registrare nuovi prodotti nel magazzino.',
+            ],
+            [
+                'name' => 'Modificare prodotti',
+                'slug' => 'inventory.items.update',
+                'description' => 'Modificare le informazioni dei prodotti.',
+            ],
+            [
+                'name' => 'Aggiornare stato prodotti',
+                'slug' => 'inventory.items.status.update',
+                'description' => 'Attivare o disattivare prodotti del magazzino.',
+            ],
+            [
+                'name' => 'Gestire categorie magazzino',
+                'slug' => 'inventory.categories.manage',
+                'description' => 'Creare, modificare e gestire le categorie dei prodotti.',
+            ],
+            [
+                'name' => 'Consultare movimenti magazzino',
+                'slug' => 'inventory.movements.view',
+                'description' => 'Consultare lo storico dei carichi, scarichi e rettifiche.',
+            ],
+            [
+                'name' => 'Registrare movimenti magazzino',
+                'slug' => 'inventory.movements.create',
+                'description' => 'Registrare acquisti, utilizzi, resi e rettifiche delle giacenze.',
             ],
 
             // Clinical records permissions.
@@ -436,6 +473,8 @@ class PermissionSeeder extends Seeder
                     'patients.create',
                     'patients.update',
                     'treatments.catalog.view',
+                    'inventory.view',
+                    'inventory.movements.view',
                     ...$clinicalPermissionSlugs,
                 ],
 
@@ -457,6 +496,8 @@ class PermissionSeeder extends Seeder
                     'treatment-plans.create',
                     'treatment-plans.update',
                     'treatments.catalog.view',
+                    'inventory.view',
+                    'inventory.movements.view',
                 ],
 
                 'assistant' => [
@@ -466,6 +507,8 @@ class PermissionSeeder extends Seeder
                     'appointments.status.update',
                     'availability.view',
                     'patients.view',
+                    'inventory.view',
+                    'inventory.movements.view',
                 ],
 
                 'receptionist' => [
