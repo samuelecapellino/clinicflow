@@ -1,0 +1,85 @@
+@theme {
+    /* Typography */
+    --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+    /* Backgrounds */
+    --color-app-bg: transparent;
+    --color-surface: #172044;
+    --color-surface-elevated: #202b56;
+    --color-surface-hover: #303d70;
+
+    /* Brand */
+    --color-brand: #a78bfa;
+    --color-brand-hover: #c4b5fd;
+    --color-accent-cyan: #67e8f9;
+    --color-accent-pink: #f9a8d4;
+
+    /* Feedback */
+    --color-success: #6ee7b7;
+    --color-warning: #fcd34d;
+    --color-danger: #fda4af;
+
+    /* Text */
+    --color-content: #ffffff;
+    --color-content-muted: #d0d5ed;
+    --color-content-subtle: #a4afd2;
+
+    /* Borders */
+    --color-outline: rgba(226, 232, 255, 0.19);
+
+    /* Border radius */
+    --radius-card: 1.35rem;
+    --radius-control: 0.95rem;
+
+    /* Shadows */
+    --shadow-panel: 0 24px 70px rgba(3, 7, 35, 0.30);
+}
+
+/*
+|--------------------------------------------------------------------------
+| ClinicFlow glassmorphism design tokens
+|--------------------------------------------------------------------------
+*/
+
+:root {
+    --cf-page-gradient:
+        linear-gradient(125deg,
+            #10183d 0%,
+            #191b50 35%,
+            #142e59 70%,
+            #25174f 100%);
+
+    --cf-glass-border:
+        rgba(229, 232, 255, 0.23);
+
+    --cf-glass-background:
+        linear-gradient(135deg,
+            rgba(255, 255, 255, 0.17) 0%,
+            rgba(255, 255, 255, 0.075) 48%,
+            rgba(167, 139, 250, 0.10) 100%);
+
+    --cf-glass-shadow:
+        0 20px 60px rgba(4, 8, 39, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+    --cf-gradient-brand:
+        linear-gradient(110deg,
+            #c4a7ff 0%,
+            #9db4ff 48%,
+            #73ddeb 100%);
+
+    --cf-gradient-violet:
+        linear-gradient(135deg,
+            rgba(192, 132, 252, 0.29),
+            rgba(139, 92, 246, 0.08));
+
+    --cf-gradient-cyan:
+        linear-gradient(135deg,
+            rgba(103, 232, 249, 0.24),
+            rgba(59, 130, 246, 0.08));
+
+    --cf-gradient-pink:
+        linear-gradient(135deg,
+            rgba(249, 168, 212, 0.26),
+            rgba(217, 70, 239, 0.08));
+}

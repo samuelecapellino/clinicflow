@@ -1,0 +1,39 @@
+
+# Dependencies
+/node_modules
+/frontend/node_modules
+/backend/vendor
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Build output
+/frontend/dist
+/frontend/build
+/backend/public/build
+
+# Laravel
+/backend/bootstrap/cache/*.php
+/backend/storage/*.key
+/backend/storage/logs/*
+/backend/storage/framework/cache/*
+/backend/storage/framework/sessions/*
+/backend/storage/framework/views/*
+/backend/storage/app/private/*
+/backend/storage/app/public/*
+
+# Testing
+/backend/.phpunit.result.cache
+/backend/.phpunit.cache
+
+# IDE and operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local development
+/backend/public/hot
