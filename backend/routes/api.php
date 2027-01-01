@@ -1,29 +1,34 @@
 <?php
 
-use App\Http\Controllers\Api\CalendarController;
-use App\Http\Controllers\Api\DashboardController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AppointmentController;
-use App\Http\Controllers\Api\DentistAvailabilityController;
-use App\Http\Controllers\Api\RoomBlockController;
-use App\Http\Controllers\Api\ScheduleController;
-use App\Http\Controllers\Api\StudioScheduleController;
-use App\Http\Controllers\Api\PatientController;
-use App\Http\Controllers\Api\ClinicalRecordController;
-use App\Http\Controllers\Api\OdontogramController;
-use App\Http\Controllers\Api\PatientTreatmentController;
+use App\Http\Controllers\Api\CalendarController;
 use App\Http\Controllers\Api\ClinicalDocumentController;
+use App\Http\Controllers\Api\ClinicalRecordController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\DentistAvailabilityController;
+use App\Http\Controllers\Api\EquipmentController;
+use App\Http\Controllers\Api\EquipmentMaintenanceController;
+use App\Http\Controllers\Api\InventoryCategoryController;
+use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\InventoryItemController;
+use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\OdontogramController;
+use App\Http\Controllers\Api\PatientController;
+use App\Http\Controllers\Api\PatientTreatmentController;
+use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\QuoteController;
+use App\Http\Controllers\Api\RoomBlockController;
+use App\Http\Controllers\Api\RoomController;
+use App\Http\Controllers\Api\ScheduleController;
+use App\Http\Controllers\Api\StaffController;
+use App\Http\Controllers\Api\StockMovementController;
+use App\Http\Controllers\Api\StudioScheduleController;
 use App\Http\Controllers\Api\TreatmentCatalogController;
 use App\Http\Controllers\Api\TreatmentCategoryController;
 use App\Http\Controllers\Api\TreatmentPlanController;
-use App\Http\Controllers\Api\QuoteController;
-use App\Http\Controllers\Api\InvoiceController;
-use App\Http\Controllers\Api\PaymentController;
-use App\Http\Controllers\Api\StaffController;
-use App\Http\Controllers\Api\RoomController;
-use App\Http\Controllers\Api\EquipmentController;
-use App\Http\Controllers\Api\EquipmentMaintenanceController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
 /*
 |--------------------------------------------------------------------------
 | Authenticated user
@@ -84,8 +89,6 @@ Route::middleware([
 
     Route::get('/dashboard', DashboardController::class)
         ->name('api.dashboard');
-
-
 
     Route::get('/clinical-records', [
         ClinicalRecordController::class,
@@ -148,167 +151,164 @@ Route::middleware([
 |--------------------------------------------------------------------------
 */
 
-Route::get('/patients/{patient}/clinical-records', [
-    ClinicalRecordController::class,
-    'index',
-])
-    ->middleware('tenant.permission:clinical.records.view')
-    ->name('api.clinical-records.index');
+    Route::get('/patients/{patient}/clinical-records', [
+        ClinicalRecordController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:clinical.records.view')
+        ->name('api.clinical-records.index');
 
-Route::post('/patients/{patient}/clinical-records', [
-    ClinicalRecordController::class,
-    'store',
-])
-    ->middleware('tenant.permission:clinical.records.create')
-    ->name('api.clinical-records.store');
+    Route::post('/patients/{patient}/clinical-records', [
+        ClinicalRecordController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:clinical.records.create')
+        ->name('api.clinical-records.store');
 
-Route::get('/patients/{patient}/clinical-records/{clinicalRecord}', [
-    ClinicalRecordController::class,
-    'show',
-])
-    ->middleware('tenant.permission:clinical.records.view')
-    ->name('api.clinical-records.show');
+    Route::get('/patients/{patient}/clinical-records/{clinicalRecord}', [
+        ClinicalRecordController::class,
+        'show',
+    ])
+        ->middleware('tenant.permission:clinical.records.view')
+        ->name('api.clinical-records.show');
 
-Route::put('/patients/{patient}/clinical-records/{clinicalRecord}', [
-    ClinicalRecordController::class,
-    'update',
-])
-    ->middleware('tenant.permission:clinical.records.update')
-    ->name('api.clinical-records.update');
+    Route::put('/patients/{patient}/clinical-records/{clinicalRecord}', [
+        ClinicalRecordController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:clinical.records.update')
+        ->name('api.clinical-records.update');
 
     Route::get('/calendar', CalendarController::class)
         ->middleware('tenant.permission:calendar.view')
         ->name('api.calendar.index');
     Route::get('/calendar/patients', [
-    CalendarController::class,
-    'searchPatients',
-])
-    ->middleware('tenant.permission:appointments.create')
-    ->name('api.calendar.patients');
+        CalendarController::class,
+        'searchPatients',
+    ])
+        ->middleware('tenant.permission:appointments.create')
+        ->name('api.calendar.patients');
 
-/*
-|--------------------------------------------------------------------------
-| Clinical odontograms
-|--------------------------------------------------------------------------
-*/
+    /*
+    |--------------------------------------------------------------------------
+    | Clinical odontograms
+    |--------------------------------------------------------------------------
+    */
 
-Route::get('/patients/{patient}/odontograms', [
-    OdontogramController::class,
-    'index',
-])
-    ->middleware('tenant.permission:clinical.odontograms.view')
-    ->name('api.odontograms.index');
+    Route::get('/patients/{patient}/odontograms', [
+        OdontogramController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:clinical.odontograms.view')
+        ->name('api.odontograms.index');
 
-Route::post('/patients/{patient}/odontograms', [
-    OdontogramController::class,
-    'store',
-])
-    ->middleware('tenant.permission:clinical.odontograms.manage')
-    ->name('api.odontograms.store');
+    Route::post('/patients/{patient}/odontograms', [
+        OdontogramController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:clinical.odontograms.manage')
+        ->name('api.odontograms.store');
 
-Route::get('/patients/{patient}/odontograms/{odontogram}', [
-    OdontogramController::class,
-    'show',
-])
-    ->middleware('tenant.permission:clinical.odontograms.view')
-    ->name('api.odontograms.show');
+    Route::get('/patients/{patient}/odontograms/{odontogram}', [
+        OdontogramController::class,
+        'show',
+    ])
+        ->middleware('tenant.permission:clinical.odontograms.view')
+        ->name('api.odontograms.show');
 
+    /*
+    |--------------------------------------------------------------------------
+    | Patient clinical treatments
+    |--------------------------------------------------------------------------
+    */
 
-/*
-|--------------------------------------------------------------------------
-| Patient clinical treatments
-|--------------------------------------------------------------------------
-*/
+    Route::get('/patients/{patient}/treatments', [
+        PatientTreatmentController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:clinical.treatments.view')
+        ->name('api.patient-treatments.index');
 
-Route::get('/patients/{patient}/treatments', [
-    PatientTreatmentController::class,
-    'index',
-])
-    ->middleware('tenant.permission:clinical.treatments.view')
-    ->name('api.patient-treatments.index');
+    Route::post('/patients/{patient}/treatments', [
+        PatientTreatmentController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:clinical.treatments.create')
+        ->name('api.patient-treatments.store');
 
-Route::post('/patients/{patient}/treatments', [
-    PatientTreatmentController::class,
-    'store',
-])
-    ->middleware('tenant.permission:clinical.treatments.create')
-    ->name('api.patient-treatments.store');
+    Route::get('/patients/{patient}/treatments/{patientTreatment}', [
+        PatientTreatmentController::class,
+        'show',
+    ])
+        ->middleware('tenant.permission:clinical.treatments.view')
+        ->name('api.patient-treatments.show');
 
-Route::get('/patients/{patient}/treatments/{patientTreatment}', [
-    PatientTreatmentController::class,
-    'show',
-])
-    ->middleware('tenant.permission:clinical.treatments.view')
-    ->name('api.patient-treatments.show');
+    Route::put('/patients/{patient}/treatments/{patientTreatment}', [
+        PatientTreatmentController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:clinical.treatments.update')
+        ->name('api.patient-treatments.update');
 
-Route::put('/patients/{patient}/treatments/{patientTreatment}', [
-    PatientTreatmentController::class,
-    'update',
-])
-    ->middleware('tenant.permission:clinical.treatments.update')
-    ->name('api.patient-treatments.update');
+    /*
+    |--------------------------------------------------------------------------
+    | Patient treatment plans
+    |--------------------------------------------------------------------------
+    */
 
+    Route::get('/patients/{patient}/treatment-plans', [
+        TreatmentPlanController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:treatment-plans.view')
+        ->name('api.treatment-plans.index');
 
-/*
-|--------------------------------------------------------------------------
-| Patient treatment plans
-|--------------------------------------------------------------------------
-*/
+    Route::post('/patients/{patient}/treatment-plans', [
+        TreatmentPlanController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:treatment-plans.create')
+        ->name('api.treatment-plans.store');
 
-Route::get('/patients/{patient}/treatment-plans', [
-    TreatmentPlanController::class,
-    'index',
-])
-    ->middleware('tenant.permission:treatment-plans.view')
-    ->name('api.treatment-plans.index');
+    Route::get('/patients/{patient}/treatment-plans/{treatmentPlan}', [
+        TreatmentPlanController::class,
+        'show',
+    ])
+        ->middleware('tenant.permission:treatment-plans.view')
+        ->name('api.treatment-plans.show');
 
-Route::post('/patients/{patient}/treatment-plans', [
-    TreatmentPlanController::class,
-    'store',
-])
-    ->middleware('tenant.permission:treatment-plans.create')
-    ->name('api.treatment-plans.store');
+    Route::put('/patients/{patient}/treatment-plans/{treatmentPlan}', [
+        TreatmentPlanController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:treatment-plans.update')
+        ->name('api.treatment-plans.update');
+    /*
+    |--------------------------------------------------------------------------
+    | Clinical documents and radiographs
+    |--------------------------------------------------------------------------
+    */
 
-Route::get('/patients/{patient}/treatment-plans/{treatmentPlan}', [
-    TreatmentPlanController::class,
-    'show',
-])
-    ->middleware('tenant.permission:treatment-plans.view')
-    ->name('api.treatment-plans.show');
+    Route::get('/patients/{patient}/clinical-documents', [
+        ClinicalDocumentController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:clinical.documents.view')
+        ->name('api.clinical-documents.index');
 
-Route::put('/patients/{patient}/treatment-plans/{treatmentPlan}', [
-    TreatmentPlanController::class,
-    'update',
-])
-    ->middleware('tenant.permission:treatment-plans.update')
-    ->name('api.treatment-plans.update');
-/*
-|--------------------------------------------------------------------------
-| Clinical documents and radiographs
-|--------------------------------------------------------------------------
-*/
+    Route::post('/patients/{patient}/clinical-documents', [
+        ClinicalDocumentController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:clinical.documents.upload')
+        ->name('api.clinical-documents.store');
 
-Route::get('/patients/{patient}/clinical-documents', [
-    ClinicalDocumentController::class,
-    'index',
-])
-    ->middleware('tenant.permission:clinical.documents.view')
-    ->name('api.clinical-documents.index');
-
-Route::post('/patients/{patient}/clinical-documents', [
-    ClinicalDocumentController::class,
-    'store',
-])
-    ->middleware('tenant.permission:clinical.documents.upload')
-    ->name('api.clinical-documents.store');
-
-Route::get('/patients/{patient}/clinical-documents/{clinicalDocument}/download', [
-    ClinicalDocumentController::class,
-    'download',
-])
-    ->middleware('tenant.permission:clinical.documents.view')
-    ->name('api.clinical-documents.download');
-
+    Route::get('/patients/{patient}/clinical-documents/{clinicalDocument}/download', [
+        ClinicalDocumentController::class,
+        'download',
+    ])
+        ->middleware('tenant.permission:clinical.documents.view')
+        ->name('api.clinical-documents.download');
 
     // Appointment management
 
@@ -340,7 +340,7 @@ Route::get('/patients/{patient}/clinical-documents/{clinicalDocument}/download',
         ->middleware('tenant.permission:appointments.cancel')
         ->name('api.appointments.destroy');
 
-        /*
+    /*
     |--------------------------------------------------------------------------
     | Schedule overview
     |--------------------------------------------------------------------------
@@ -352,7 +352,6 @@ Route::get('/patients/{patient}/clinical-documents/{clinicalDocument}/download',
     ])
         ->middleware('tenant.permission:availability.view')
         ->name('api.schedule.index');
-
 
     /*
     |--------------------------------------------------------------------------
@@ -381,7 +380,6 @@ Route::get('/patients/{patient}/clinical-documents/{clinicalDocument}/download',
         ->middleware('tenant.permission:studio.hours.manage')
         ->name('api.schedule.business-hours.destroy');
 
-
     /*
     |--------------------------------------------------------------------------
     | Studio closures and holidays
@@ -408,7 +406,6 @@ Route::get('/patients/{patient}/clinical-documents/{clinicalDocument}/download',
     ])
         ->middleware('tenant.permission:studio.closures.manage')
         ->name('api.schedule.closures.destroy');
-
 
     /*
     |--------------------------------------------------------------------------
@@ -437,7 +434,6 @@ Route::get('/patients/{patient}/clinical-documents/{clinicalDocument}/download',
         ->middleware('tenant.permission:availability.manage')
         ->name('api.schedule.availabilities.destroy');
 
-
     /*
     |--------------------------------------------------------------------------
     | Professional time-off
@@ -457,7 +453,6 @@ Route::get('/patients/{patient}/clinical-documents/{clinicalDocument}/download',
     ])
         ->middleware('tenant.permission:availability.review')
         ->name('api.schedule.time-off.review');
-
 
     /*
     |--------------------------------------------------------------------------
@@ -492,416 +487,506 @@ Route::get('/patients/{patient}/clinical-documents/{clinicalDocument}/download',
 |--------------------------------------------------------------------------
 */
 
-Route::get('/rooms', [
-    RoomController::class,
-    'index',
-])
-    ->middleware('tenant.permission:rooms.view')
-    ->name('api.rooms.index');
+    Route::get('/rooms', [
+        RoomController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:rooms.view')
+        ->name('api.rooms.index');
 
-Route::post('/rooms', [
-    RoomController::class,
-    'store',
-])
-    ->middleware('tenant.permission:rooms.create')
-    ->name('api.rooms.store');
+    Route::post('/rooms', [
+        RoomController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:rooms.create')
+        ->name('api.rooms.store');
 
-Route::get('/rooms/{room}', [
-    RoomController::class,
-    'show',
-])
-    ->middleware('tenant.permission:rooms.view')
-    ->name('api.rooms.show');
+    Route::get('/rooms/{room}', [
+        RoomController::class,
+        'show',
+    ])
+        ->middleware('tenant.permission:rooms.view')
+        ->name('api.rooms.show');
 
-Route::put('/rooms/{room}', [
-    RoomController::class,
-    'update',
-])
-    ->middleware('tenant.permission:rooms.update')
-    ->name('api.rooms.update');
+    Route::put('/rooms/{room}', [
+        RoomController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:rooms.update')
+        ->name('api.rooms.update');
 
-Route::patch('/rooms/{room}/status', [
-    RoomController::class,
-    'updateStatus',
-])
-    ->middleware('tenant.permission:rooms.status.update')
-    ->name('api.rooms.status');
+    Route::patch('/rooms/{room}/status', [
+        RoomController::class,
+        'updateStatus',
+    ])
+        ->middleware('tenant.permission:rooms.status.update')
+        ->name('api.rooms.status');
 
+    /*
+    |--------------------------------------------------------------------------
+    | Equipment management
+    |--------------------------------------------------------------------------
+    */
 
-/*
-|--------------------------------------------------------------------------
-| Equipment management
-|--------------------------------------------------------------------------
-*/
+    Route::get('/equipments', [
+        EquipmentController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:equipment.view')
+        ->name('api.equipments.index');
 
-Route::get('/equipments', [
-    EquipmentController::class,
-    'index',
-])
-    ->middleware('tenant.permission:equipment.view')
-    ->name('api.equipments.index');
+    Route::post('/equipments', [
+        EquipmentController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:equipment.create')
+        ->name('api.equipments.store');
 
-Route::post('/equipments', [
-    EquipmentController::class,
-    'store',
-])
-    ->middleware('tenant.permission:equipment.create')
-    ->name('api.equipments.store');
+    Route::get('/equipments/{equipment}', [
+        EquipmentController::class,
+        'show',
+    ])
+        ->middleware('tenant.permission:equipment.view')
+        ->name('api.equipments.show');
 
-Route::get('/equipments/{equipment}', [
-    EquipmentController::class,
-    'show',
-])
-    ->middleware('tenant.permission:equipment.view')
-    ->name('api.equipments.show');
+    Route::put('/equipments/{equipment}', [
+        EquipmentController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:equipment.update')
+        ->name('api.equipments.update');
 
-Route::put('/equipments/{equipment}', [
-    EquipmentController::class,
-    'update',
-])
-    ->middleware('tenant.permission:equipment.update')
-    ->name('api.equipments.update');
+    Route::patch('/equipments/{equipment}/status', [
+        EquipmentController::class,
+        'updateStatus',
+    ])
+        ->middleware('tenant.permission:equipment.status.update')
+        ->name('api.equipments.status');
 
-Route::patch('/equipments/{equipment}/status', [
-    EquipmentController::class,
-    'updateStatus',
-])
-    ->middleware('tenant.permission:equipment.status.update')
-    ->name('api.equipments.status');
+    /*
+    |--------------------------------------------------------------------------
+    | Equipment maintenance management
+    |--------------------------------------------------------------------------
+    */
 
+    Route::get('/equipment-maintenances', [
+        EquipmentMaintenanceController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:equipment.maintenance.view')
+        ->name('api.equipment-maintenances.index');
 
-/*
-|--------------------------------------------------------------------------
-| Equipment maintenance management
-|--------------------------------------------------------------------------
-*/
+    Route::post('/equipment-maintenances', [
+        EquipmentMaintenanceController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:equipment.maintenance.create')
+        ->name('api.equipment-maintenances.store');
 
-Route::get('/equipment-maintenances', [
-    EquipmentMaintenanceController::class,
-    'index',
-])
-    ->middleware('tenant.permission:equipment.maintenance.view')
-    ->name('api.equipment-maintenances.index');
+    Route::get('/equipment-maintenances/{maintenance}', [
+        EquipmentMaintenanceController::class,
+        'show',
+    ])
+        ->middleware('tenant.permission:equipment.maintenance.view')
+        ->name('api.equipment-maintenances.show');
 
-Route::post('/equipment-maintenances', [
-    EquipmentMaintenanceController::class,
-    'store',
-])
-    ->middleware('tenant.permission:equipment.maintenance.create')
-    ->name('api.equipment-maintenances.store');
+    Route::put('/equipment-maintenances/{maintenance}', [
+        EquipmentMaintenanceController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:equipment.maintenance.update')
+        ->name('api.equipment-maintenances.update');
 
-Route::get('/equipment-maintenances/{maintenance}', [
-    EquipmentMaintenanceController::class,
-    'show',
-])
-    ->middleware('tenant.permission:equipment.maintenance.view')
-    ->name('api.equipment-maintenances.show');
+    Route::patch('/equipment-maintenances/{maintenance}/status', [
+        EquipmentMaintenanceController::class,
+        'updateStatus',
+    ])
+        ->middleware('tenant.permission:equipment.maintenance.status.update')
+        ->name('api.equipment-maintenances.status');
 
-Route::put('/equipment-maintenances/{maintenance}', [
-    EquipmentMaintenanceController::class,
-    'update',
-])
-    ->middleware('tenant.permission:equipment.maintenance.update')
-    ->name('api.equipment-maintenances.update');
+    /*
+    |--------------------------------------------------------------------------
+    | Inventory management
+    |--------------------------------------------------------------------------
+    */
 
-Route::patch('/equipment-maintenances/{maintenance}/status', [
-    EquipmentMaintenanceController::class,
-    'updateStatus',
-])
-    ->middleware('tenant.permission:equipment.maintenance.status.update')
-    ->name('api.equipment-maintenances.status');
+    // Inventory summary.
+    Route::get('/inventory/summary', [
+        InventoryController::class,
+        'summary',
+    ])
+        ->middleware('tenant.permission:inventory.view')
+        ->name('api.inventory.summary');
+
+    // Inventory categories.
+    Route::get('/inventory/categories', [
+        InventoryCategoryController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:inventory.view')
+        ->name('api.inventory.categories.index');
+
+    Route::post('/inventory/categories', [
+        InventoryCategoryController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:inventory.categories.manage')
+        ->name('api.inventory.categories.store');
+
+    Route::put('/inventory/categories/{category}', [
+        InventoryCategoryController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:inventory.categories.manage')
+        ->name('api.inventory.categories.update');
+
+    Route::patch('/inventory/categories/{category}/status', [
+        InventoryCategoryController::class,
+        'updateStatus',
+    ])
+        ->middleware('tenant.permission:inventory.categories.manage')
+        ->name('api.inventory.categories.status');
+
+    // Inventory items.
+    Route::get('/inventory/items', [
+        InventoryItemController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:inventory.view')
+        ->name('api.inventory.items.index');
+
+    Route::post('/inventory/items', [
+        InventoryItemController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:inventory.items.create')
+        ->name('api.inventory.items.store');
+
+    Route::get('/inventory/items/{item}', [
+        InventoryItemController::class,
+        'show',
+    ])
+        ->middleware('tenant.permission:inventory.view')
+        ->name('api.inventory.items.show');
+
+    Route::put('/inventory/items/{item}', [
+        InventoryItemController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:inventory.items.update')
+        ->name('api.inventory.items.update');
+
+    Route::patch('/inventory/items/{item}/status', [
+        InventoryItemController::class,
+        'updateStatus',
+    ])
+        ->middleware('tenant.permission:inventory.items.status.update')
+        ->name('api.inventory.items.status');
+
+    // Stock movements.
+    Route::get('/inventory/movements', [
+        StockMovementController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:inventory.movements.view')
+        ->name('api.inventory.movements.index');
+
+    Route::post('/inventory/items/{item}/movements', [
+        StockMovementController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:inventory.movements.create')
+        ->name('api.inventory.items.movements.store');
     /*
 |--------------------------------------------------------------------------
 | Treatment categories
 |--------------------------------------------------------------------------
 */
 
-Route::get('/treatment-categories', [
-    TreatmentCategoryController::class,
-    'index',
-])
-    ->middleware('tenant.permission:treatments.catalog.view')
-    ->name('api.treatment-categories.index');
+    Route::get('/treatment-categories', [
+        TreatmentCategoryController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:treatments.catalog.view')
+        ->name('api.treatment-categories.index');
 
-Route::post('/treatment-categories', [
-    TreatmentCategoryController::class,
-    'store',
-])
-    ->middleware('tenant.permission:treatments.categories.manage')
-    ->name('api.treatment-categories.store');
+    Route::post('/treatment-categories', [
+        TreatmentCategoryController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:treatments.categories.manage')
+        ->name('api.treatment-categories.store');
 
-Route::put('/treatment-categories/{category}', [
-    TreatmentCategoryController::class,
-    'update',
-])
-    ->middleware('tenant.permission:treatments.categories.manage')
-    ->name('api.treatment-categories.update');
+    Route::put('/treatment-categories/{category}', [
+        TreatmentCategoryController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:treatments.categories.manage')
+        ->name('api.treatment-categories.update');
 
-Route::patch('/treatment-categories/{category}/status', [
-    TreatmentCategoryController::class,
-    'updateStatus',
-])
-    ->middleware('tenant.permission:treatments.categories.manage')
-    ->name('api.treatment-categories.status');
+    Route::patch('/treatment-categories/{category}/status', [
+        TreatmentCategoryController::class,
+        'updateStatus',
+    ])
+        ->middleware('tenant.permission:treatments.categories.manage')
+        ->name('api.treatment-categories.status');
 
+    /*
+    |--------------------------------------------------------------------------
+    | Treatment catalog
+    |--------------------------------------------------------------------------
+    */
 
-/*
-|--------------------------------------------------------------------------
-| Treatment catalog
-|--------------------------------------------------------------------------
-*/
+    Route::get('/treatments', [
+        TreatmentCatalogController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:treatments.catalog.view')
+        ->name('api.treatments.index');
 
-Route::get('/treatments', [
-    TreatmentCatalogController::class,
-    'index',
-])
-    ->middleware('tenant.permission:treatments.catalog.view')
-    ->name('api.treatments.index');
+    Route::post('/treatments', [
+        TreatmentCatalogController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:treatments.catalog.manage')
+        ->name('api.treatments.store');
 
-Route::post('/treatments', [
-    TreatmentCatalogController::class,
-    'store',
-])
-    ->middleware('tenant.permission:treatments.catalog.manage')
-    ->name('api.treatments.store');
+    Route::put('/treatments/{treatment}', [
+        TreatmentCatalogController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:treatments.catalog.manage')
+        ->name('api.treatments.update');
 
-Route::put('/treatments/{treatment}', [
-    TreatmentCatalogController::class,
-    'update',
-])
-    ->middleware('tenant.permission:treatments.catalog.manage')
-    ->name('api.treatments.update');
+    Route::patch('/treatments/{treatment}/status', [
+        TreatmentCatalogController::class,
+        'updateStatus',
+    ])
+        ->middleware('tenant.permission:treatments.catalog.manage')
+        ->name('api.treatments.status');
 
-Route::patch('/treatments/{treatment}/status', [
-    TreatmentCatalogController::class,
-    'updateStatus',
-])
-    ->middleware('tenant.permission:treatments.catalog.manage')
-    ->name('api.treatments.status');
+    /*
+    |--------------------------------------------------------------------------
+    | Quotes
+    |--------------------------------------------------------------------------
+    */
 
+    Route::get('/quotes', [
+        QuoteController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:quotes.view')
+        ->name('api.quotes.index');
 
-/*
-|--------------------------------------------------------------------------
-| Quotes
-|--------------------------------------------------------------------------
-*/
+    Route::get('/quotes/options', [
+        QuoteController::class,
+        'options',
+    ])
+        ->middleware('tenant.permission:quotes.create')
+        ->name('api.quotes.options');
 
-Route::get('/quotes', [
-    QuoteController::class,
-    'index',
-])
-    ->middleware('tenant.permission:quotes.view')
-    ->name('api.quotes.index');
+    Route::post('/quotes', [
+        QuoteController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:quotes.create')
+        ->name('api.quotes.store');
 
-Route::get('/quotes/options', [
-    QuoteController::class,
-    'options',
-])
-    ->middleware('tenant.permission:quotes.create')
-    ->name('api.quotes.options');
+    Route::get('/quotes/{quote}', [
+        QuoteController::class,
+        'show',
+    ])
+        ->middleware('tenant.permission:quotes.view')
+        ->name('api.quotes.show');
 
-Route::post('/quotes', [
-    QuoteController::class,
-    'store',
-])
-    ->middleware('tenant.permission:quotes.create')
-    ->name('api.quotes.store');
+    Route::put('/quotes/{quote}', [
+        QuoteController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:quotes.update')
+        ->name('api.quotes.update');
 
-Route::get('/quotes/{quote}', [
-    QuoteController::class,
-    'show',
-])
-    ->middleware('tenant.permission:quotes.view')
-    ->name('api.quotes.show');
+    Route::patch('/quotes/{quote}/status', [
+        QuoteController::class,
+        'updateStatus',
+    ])
+        ->middleware('tenant.permission:quotes.status.update')
+        ->name('api.quotes.status');
 
-Route::put('/quotes/{quote}', [
-    QuoteController::class,
-    'update',
-])
-    ->middleware('tenant.permission:quotes.update')
-    ->name('api.quotes.update');
+    /*
+    |--------------------------------------------------------------------------
+    | Invoices
+    |--------------------------------------------------------------------------
+    */
 
-Route::patch('/quotes/{quote}/status', [
-    QuoteController::class,
-    'updateStatus',
-])
-    ->middleware('tenant.permission:quotes.status.update')
-    ->name('api.quotes.status');
+    Route::get('/invoices', [
+        InvoiceController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:invoices.view')
+        ->name('api.invoices.index');
 
-/*
-|--------------------------------------------------------------------------
-| Invoices
-|--------------------------------------------------------------------------
-*/
+    Route::get('/invoices/options', [
+        InvoiceController::class,
+        'options',
+    ])
+        ->middleware('tenant.permission:invoices.create')
+        ->name('api.invoices.options');
 
-Route::get('/invoices', [
-    InvoiceController::class,
-    'index',
-])
-    ->middleware('tenant.permission:invoices.view')
-    ->name('api.invoices.index');
+    Route::post('/invoices', [
+        InvoiceController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:invoices.create')
+        ->name('api.invoices.store');
 
-Route::get('/invoices/options', [
-    InvoiceController::class,
-    'options',
-])
-    ->middleware('tenant.permission:invoices.create')
-    ->name('api.invoices.options');
+    Route::get('/invoices/{invoice}', [
+        InvoiceController::class,
+        'show',
+    ])
+        ->middleware('tenant.permission:invoices.view')
+        ->name('api.invoices.show');
 
-Route::post('/invoices', [
-    InvoiceController::class,
-    'store',
-])
-    ->middleware('tenant.permission:invoices.create')
-    ->name('api.invoices.store');
+    Route::put('/invoices/{invoice}', [
+        InvoiceController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:invoices.update')
+        ->name('api.invoices.update');
 
-Route::get('/invoices/{invoice}', [
-    InvoiceController::class,
-    'show',
-])
-    ->middleware('tenant.permission:invoices.view')
-    ->name('api.invoices.show');
+    Route::post('/invoices/{invoice}/issue', [
+        InvoiceController::class,
+        'issue',
+    ])
+        ->middleware('tenant.permission:invoices.issue')
+        ->name('api.invoices.issue');
 
-Route::put('/invoices/{invoice}', [
-    InvoiceController::class,
-    'update',
-])
-    ->middleware('tenant.permission:invoices.update')
-    ->name('api.invoices.update');
+    Route::patch('/invoices/{invoice}/void', [
+        InvoiceController::class,
+        'void',
+    ])
+        ->middleware('tenant.permission:invoices.void')
+        ->name('api.invoices.void');
 
-Route::post('/invoices/{invoice}/issue', [
-    InvoiceController::class,
-    'issue',
-])
-    ->middleware('tenant.permission:invoices.issue')
-    ->name('api.invoices.issue');
+    /*
+    |--------------------------------------------------------------------------
+    | Payments
+    |--------------------------------------------------------------------------
+    */
 
-Route::patch('/invoices/{invoice}/void', [
-    InvoiceController::class,
-    'void',
-])
-    ->middleware('tenant.permission:invoices.void')
-    ->name('api.invoices.void');
+    Route::get('/payments', [
+        PaymentController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:payments.view')
+        ->name('api.payments.index');
 
-/*
-|--------------------------------------------------------------------------
-| Payments
-|--------------------------------------------------------------------------
-*/
+    /*
+     * Must be declared before /payments/{payment}.
+     */
+    Route::get('/payments/invoice-options', [
+        PaymentController::class,
+        'invoiceOptions',
+    ])
+        ->middleware('tenant.permission:payments.create')
+        ->name('api.payments.invoice-options');
 
-Route::get('/payments', [
-    PaymentController::class,
-    'index',
-])
-    ->middleware('tenant.permission:payments.view')
-    ->name('api.payments.index');
+    Route::post('/payments', [
+        PaymentController::class,
+        'store',
+    ])
+        ->middleware('tenant.permission:payments.create')
+        ->name('api.payments.store');
 
-/*
- * Must be declared before /payments/{payment}.
- */
-Route::get('/payments/invoice-options', [
-    PaymentController::class,
-    'invoiceOptions',
-])
-    ->middleware('tenant.permission:payments.create')
-    ->name('api.payments.invoice-options');
+    Route::get('/payments/{payment}', [
+        PaymentController::class,
+        'show',
+    ])
+        ->middleware('tenant.permission:payments.view')
+        ->name('api.payments.show');
 
-Route::post('/payments', [
-    PaymentController::class,
-    'store',
-])
-    ->middleware('tenant.permission:payments.create')
-    ->name('api.payments.store');
+    Route::patch('/payments/{payment}/status', [
+        PaymentController::class,
+        'updateStatus',
+    ])
+        ->middleware('tenant.permission:payments.status.update')
+        ->name('api.payments.status');
 
-Route::get('/payments/{payment}', [
-    PaymentController::class,
-    'show',
-])
-    ->middleware('tenant.permission:payments.view')
-    ->name('api.payments.show');
+    Route::post('/payments/{payment}/refunds', [
+        PaymentController::class,
+        'storeRefund',
+    ])
+        ->middleware('tenant.permission:payments.refunds.create')
+        ->name('api.payments.refunds.store');
 
-Route::patch('/payments/{payment}/status', [
-    PaymentController::class,
-    'updateStatus',
-])
-    ->middleware('tenant.permission:payments.status.update')
-    ->name('api.payments.status');
+    Route::patch('/payments/{payment}/refunds/{refund}/status', [
+        PaymentController::class,
+        'updateRefundStatus',
+    ])
+        ->middleware('tenant.permission:payments.refunds.status.update')
+        ->name('api.payments.refunds.status');
 
-Route::post('/payments/{payment}/refunds', [
-    PaymentController::class,
-    'storeRefund',
-])
-    ->middleware('tenant.permission:payments.refunds.create')
-    ->name('api.payments.refunds.store');
+    /*
+    |--------------------------------------------------------------------------
+    | Staff management
+    |--------------------------------------------------------------------------
+    */
 
-Route::patch('/payments/{payment}/refunds/{refund}/status', [
-    PaymentController::class,
-    'updateRefundStatus',
-])
-    ->middleware('tenant.permission:payments.refunds.status.update')
-    ->name('api.payments.refunds.status');
+    Route::get('/staff', [
+        StaffController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:staff.view')
+        ->name('api.staff.index');
 
-/*
-|--------------------------------------------------------------------------
-| Staff management
-|--------------------------------------------------------------------------
-*/
+    // Static routes must precede /staff/{staff}.
+    Route::get('/staff/roles', [
+        StaffController::class,
+        'roles',
+    ])
+        ->middleware('tenant.permission:staff.view')
+        ->name('api.staff.roles');
 
-Route::get('/staff', [
-    StaffController::class,
-    'index',
-])
-    ->middleware('tenant.permission:staff.view')
-    ->name('api.staff.index');
+    Route::get('/staff/invitations', [
+        StaffController::class,
+        'invitations',
+    ])
+        ->middleware('tenant.permission:staff.invitations.view')
+        ->name('api.staff.invitations.index');
 
-// Static routes must precede /staff/{staff}.
-Route::get('/staff/roles', [
-    StaffController::class,
-    'roles',
-])
-    ->middleware('tenant.permission:staff.view')
-    ->name('api.staff.roles');
+    Route::post('/staff/invitations', [
+        StaffController::class,
+        'storeInvitation',
+    ])
+        ->middleware('tenant.permission:staff.invite')
+        ->name('api.staff.invitations.store');
 
-Route::get('/staff/invitations', [
-    StaffController::class,
-    'invitations',
-])
-    ->middleware('tenant.permission:staff.invitations.view')
-    ->name('api.staff.invitations.index');
+    Route::delete('/staff/invitations/{invitation}', [
+        StaffController::class,
+        'revokeInvitation',
+    ])
+        ->middleware('tenant.permission:staff.invitations.revoke')
+        ->name('api.staff.invitations.destroy');
 
-Route::post('/staff/invitations', [
-    StaffController::class,
-    'storeInvitation',
-])
-    ->middleware('tenant.permission:staff.invite')
-    ->name('api.staff.invitations.store');
+    Route::get('/staff/{staff}', [
+        StaffController::class,
+        'show',
+    ])
+        ->middleware('tenant.permission:staff.view')
+        ->name('api.staff.show');
 
-Route::delete('/staff/invitations/{invitation}', [
-    StaffController::class,
-    'revokeInvitation',
-])
-    ->middleware('tenant.permission:staff.invitations.revoke')
-    ->name('api.staff.invitations.destroy');
+    Route::put('/staff/{staff}', [
+        StaffController::class,
+        'update',
+    ])
+        ->middleware('tenant.permission:staff.manage')
+        ->name('api.staff.update');
 
-Route::get('/staff/{staff}', [
-    StaffController::class,
-    'show',
-])
-    ->middleware('tenant.permission:staff.view')
-    ->name('api.staff.show');
-
-Route::put('/staff/{staff}', [
-    StaffController::class,
-    'update',
-])
-    ->middleware('tenant.permission:staff.manage')
-    ->name('api.staff.update');
-
-Route::patch('/staff/{staff}/status', [
-    StaffController::class,
-    'updateStatus',
-])
-    ->middleware('tenant.permission:staff.status.update')
-    ->name('api.staff.status');
+    Route::patch('/staff/{staff}/status', [
+        StaffController::class,
+        'updateStatus',
+    ])
+        ->middleware('tenant.permission:staff.status.update')
+        ->name('api.staff.status');
 
 });

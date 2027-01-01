@@ -25,6 +25,7 @@ import { PaymentsPage } from './features/payments/pages/PaymentsPage'
 import { AcceptInvitationPage } from './features/auth/pages/AcceptInvitationPage'
 import { StaffPage } from './features/staff/pages/StaffPage'
 import { ResourcesPage } from './features/resources/pages/ResourcesPage'
+import { InventoryPage } from './features/inventory/pages/InventoryPage'
 
 function App() {
     return (
@@ -132,12 +133,7 @@ function App() {
 
                 <Route
                     path="inventory"
-                    element={
-                        <ModulePlaceholderPage
-                            title="Magazzino"
-                            description="Gestione dei materiali, delle scorte e dei movimenti di magazzino."
-                        />
-                    }
+                    element={<InventoryPage />}
                 />
 
                 <Route
