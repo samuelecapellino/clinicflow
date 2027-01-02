@@ -26,6 +26,7 @@ import { AcceptInvitationPage } from './features/auth/pages/AcceptInvitationPage
 import { StaffPage } from './features/staff/pages/StaffPage'
 import { ResourcesPage } from './features/resources/pages/ResourcesPage'
 import { InventoryPage } from './features/inventory/pages/InventoryPage'
+import { NotificationsPage } from './features/notifications/pages/NotificationsPage'
 
 function App() {
     return (
@@ -148,12 +149,7 @@ function App() {
 
                 <Route
                     path="notifications"
-                    element={
-                        <ModulePlaceholderPage
-                            title="Notifiche"
-                            description="Avvisi, promemoria e aggiornamenti relativi alle attività dello studio."
-                        />
-                    }
+                    element={<NotificationsPage />}
                 />
 
                 <Route

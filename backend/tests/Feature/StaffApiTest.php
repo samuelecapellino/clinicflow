@@ -41,8 +41,8 @@ class StaffApiTest extends TestCase
         $slug = Str::slug($suffix);
 
         $tenant = Tenant::create([
-            'name' => 'Staff Studio ' . $suffix,
-            'slug' => 'staff-studio-' . $slug,
+            'name' => 'Staff Studio '.$suffix,
+            'slug' => 'staff-studio-'.$slug,
             'status' => 'active',
             'timezone' => 'Europe/Madrid',
             'currency' => 'EUR',
@@ -51,8 +51,8 @@ class StaffApiTest extends TestCase
         $role = $this->role($roleSlug);
 
         $user = User::create([
-            'name' => ucfirst($roleSlug) . ' ' . $suffix,
-            'email' => $slug . '-owner@staff-test.example',
+            'name' => ucfirst($roleSlug).' '.$suffix,
+            'email' => $slug.'-owner@staff-test.example',
             'password' => 'ClinicFlow-Test-2026!',
         ]);
 
@@ -71,8 +71,7 @@ class StaffApiTest extends TestCase
         ]);
 
         foreach (
-            $permissionSlugs ?? self::STAFF_PERMISSIONS
-            as $permissionSlug
+            $permissionSlugs ?? self::STAFF_PERMISSIONS as $permissionSlug
         ) {
             $this->grantPermission($role, $permissionSlug);
         }
@@ -136,6 +135,50 @@ class StaffApiTest extends TestCase
     }
 
     /**
+     * Create an active tenant member with staff.view permission.
+     *
+     * Used to verify that notifications are delivered to authorized
+     * members other than the user who triggered the event.
+     */
+    private function createNotificationRecipient(
+        array $context,
+        string $suffix
+    ): User {
+        $slug = Str::slug($suffix);
+
+        $role = Role::create([
+            'name' => 'Notification Reader '.$suffix,
+            'slug' => 'staff-notification-reader-'.$slug,
+            'scope' => 'tenant',
+            'description' => 'Staff notification integration test role.',
+        ]);
+
+        $user = User::create([
+            'name' => 'Notification Reader '.$suffix,
+            'email' => $slug.'@staff-test.example',
+            'password' => 'ClinicFlow-Test-2027!',
+        ]);
+
+        $user->forceFill([
+            'email_verified_at' => now(),
+        ])->save();
+
+        TenantUser::create([
+            'tenant_id' => $context['tenant']->id,
+            'user_id' => $user->id,
+            'role_id' => $role->id,
+            'first_name' => 'Notification',
+            'last_name' => $suffix,
+            'status' => 'active',
+            'joined_at' => now(),
+        ]);
+
+        $this->grantPermission($role, 'staff.view');
+
+        return $user;
+    }
+
+    /**
      * Create a staff member inside the supplied tenant.
      */
     private function createStaffMember(
@@ -149,10 +192,10 @@ class StaffApiTest extends TestCase
         $lastName = $attributes['last_name'] ?? 'Collaboratrice';
 
         $user = User::create([
-            'name' => $firstName . ' ' . $lastName,
+            'name' => $firstName.' '.$lastName,
             'email' => $attributes['email']
-                ?? Str::slug($firstName . '-' . $lastName . '-' . uniqid())
-                    . '@staff-test.example',
+                ?? Str::slug($firstName.'-'.$lastName.'-'.uniqid())
+                    .'@staff-test.example',
             'password' => 'ClinicFlow-Test-2026!',
         ]);
 
@@ -177,13 +220,10 @@ class StaffApiTest extends TestCase
             $dentist = Dentist::create([
                 'tenant_id' => $context['tenant']->id,
                 'tenant_user_id' => $membership->id,
-                'professional_license_number' =>
-                    $attributes['professional_license_number'] ?? null,
-                'specialization' =>
-                    $attributes['specialization'] ?? 'Odontoiatria generale',
+                'professional_license_number' => $attributes['professional_license_number'] ?? null,
+                'specialization' => $attributes['specialization'] ?? 'Odontoiatria generale',
                 'biography' => $attributes['biography'] ?? null,
-                'calendar_color' =>
-                    $attributes['calendar_color'] ?? '#8B5CF6',
+                'calendar_color' => $attributes['calendar_color'] ?? '#8B5CF6',
                 'is_active' => true,
             ]);
         }
@@ -291,7 +331,7 @@ class StaffApiTest extends TestCase
             ]);
 
         $this->actingAs($firstContext['user'])
-            ->getJson('/api/staff/' . $otherStaff['membership']->id)
+            ->getJson('/api/staff/'.$otherStaff['membership']->id)
             ->assertNotFound();
     }
 
@@ -326,7 +366,7 @@ class StaffApiTest extends TestCase
         $dentistRole = $this->role('dentist');
 
         $this->actingAs($context['user'])
-            ->putJson('/api/staff/' . $staff['membership']->id, [
+            ->putJson('/api/staff/'.$staff['membership']->id, [
                 'first_name' => 'Giulia',
                 'last_name' => 'Bianchi',
                 'phone' => '3339876543',
@@ -380,7 +420,7 @@ class StaffApiTest extends TestCase
         $assistantRole = $this->role('assistant');
 
         $this->actingAs($context['user'])
-            ->putJson('/api/staff/' . $staff['membership']->id, [
+            ->putJson('/api/staff/'.$staff['membership']->id, [
                 'first_name' => 'Elena',
                 'last_name' => 'Rossi',
                 'role_id' => $assistantRole->id,
@@ -411,7 +451,7 @@ class StaffApiTest extends TestCase
 
         $this->actingAs($context['user'])
             ->patchJson(
-                '/api/staff/' . $staff['membership']->id . '/status',
+                '/api/staff/'.$staff['membership']->id.'/status',
                 ['status' => 'suspended']
             )
             ->assertOk()
@@ -433,7 +473,7 @@ class StaffApiTest extends TestCase
 
         $this->actingAs($context['user'])
             ->patchJson(
-                '/api/staff/' . $staff['membership']->id . '/status',
+                '/api/staff/'.$staff['membership']->id.'/status',
                 ['status' => 'active']
             )
             ->assertOk()
@@ -463,14 +503,14 @@ class StaffApiTest extends TestCase
 
         $this->actingAs($context['user'])
             ->patchJson(
-                '/api/staff/' . $context['membership']->id . '/status',
+                '/api/staff/'.$context['membership']->id.'/status',
                 ['status' => 'suspended']
             )
             ->assertUnprocessable();
 
         $this->actingAs($context['user'])
             ->putJson(
-                '/api/staff/' . $context['membership']->id,
+                '/api/staff/'.$context['membership']->id,
                 [
                     'first_name' => 'Modified',
                     'last_name' => 'Owner',
@@ -501,7 +541,7 @@ class StaffApiTest extends TestCase
 
         $this->actingAs($context['user'])
             ->putJson(
-                '/api/staff/' . $otherAdmin['membership']->id,
+                '/api/staff/'.$otherAdmin['membership']->id,
                 [
                     'first_name' => 'Modified',
                     'last_name' => 'Admin',
@@ -523,6 +563,12 @@ class StaffApiTest extends TestCase
         Mail::fake();
 
         $context = $this->createContext('CreateInvitation');
+
+        $recipient = $this->createNotificationRecipient(
+            $context,
+            'CreateInvitationRecipient'
+        );
+
         $dentistRole = $this->role('dentist');
 
         $response = $this->actingAs($context['user'])
@@ -564,6 +610,23 @@ class StaffApiTest extends TestCase
             $invitation->id,
             $response->json('invitation.id')
         );
+
+        // The authorized recipient receives the invitation notification.
+        $this->assertDatabaseHas('notifications', [
+            'tenant_id' => $context['tenant']->id,
+            'user_id' => $recipient->id,
+            'type' => 'staff',
+            'event_key' => 'staff-invitation:'.$invitation->id.':created',
+        ]);
+
+        // The user who created the invitation is excluded.
+        $this->assertDatabaseMissing('notifications', [
+            'tenant_id' => $context['tenant']->id,
+            'user_id' => $context['user']->id,
+            'event_key' => 'staff-invitation:'.$invitation->id.':created',
+        ]);
+
+        $this->assertDatabaseCount('notifications', 1);
     }
 
     /**
@@ -595,6 +658,7 @@ class StaffApiTest extends TestCase
             ->assertJsonValidationErrors('email');
 
         $this->assertDatabaseCount('staff_invitations', 1);
+        $this->assertDatabaseCount('notifications', 0);
     }
 
     /**
@@ -603,6 +667,11 @@ class StaffApiTest extends TestCase
     public function test_owner_can_list_and_revoke_pending_invitation(): void
     {
         $context = $this->createContext('RevokeInvitation');
+
+        $recipient = $this->createNotificationRecipient(
+            $context,
+            'RevokeInvitationRecipient'
+        );
 
         $result = $this->createInvitation(
             $context,
@@ -621,7 +690,7 @@ class StaffApiTest extends TestCase
             ]);
 
         $this->actingAs($context['user'])
-            ->deleteJson('/api/staff/invitations/' . $invitationId)
+            ->deleteJson('/api/staff/invitations/'.$invitationId)
             ->assertOk()
             ->assertJsonPath('invitation.status', 'revoked');
 
@@ -636,6 +705,23 @@ class StaffApiTest extends TestCase
                 'email' => 'revoke@staff-test.example',
                 'status' => 'revoked',
             ]);
+
+        // The authorized recipient receives the revocation notification.
+        $this->assertDatabaseHas('notifications', [
+            'tenant_id' => $context['tenant']->id,
+            'user_id' => $recipient->id,
+            'type' => 'staff',
+            'event_key' => 'staff-invitation:'.$invitationId.':revoked',
+        ]);
+
+        // The user who revoked the invitation is excluded.
+        $this->assertDatabaseMissing('notifications', [
+            'tenant_id' => $context['tenant']->id,
+            'user_id' => $context['user']->id,
+            'event_key' => 'staff-invitation:'.$invitationId.':revoked',
+        ]);
+
+        $this->assertDatabaseCount('notifications', 1);
     }
 
     /**
@@ -709,6 +795,23 @@ class StaffApiTest extends TestCase
         $this->assertNotNull($invitation->accepted_at);
         $this->assertSame($user->id, $invitation->accepted_user_id);
 
+        // The owner receives the notification about the new collaborator.
+        $this->assertDatabaseHas('notifications', [
+            'tenant_id' => $context['tenant']->id,
+            'user_id' => $context['user']->id,
+            'type' => 'staff',
+            'event_key' => 'staff-membership:'.$membership->id.':accepted',
+        ]);
+
+        // The new collaborator does not receive their own notification.
+        $this->assertDatabaseMissing('notifications', [
+            'tenant_id' => $context['tenant']->id,
+            'user_id' => $user->id,
+            'event_key' => 'staff-membership:'.$membership->id.':accepted',
+        ]);
+
+        $this->assertDatabaseCount('notifications', 1);
+
         // A token can only be used once.
         $this->postJson('/api/staff/invitations/accept', [
             'token' => $result['token'],
@@ -751,6 +854,13 @@ class StaffApiTest extends TestCase
                 'existing@staff-test.example'
             );
 
+        $membership = TenantUser::query()
+            ->where('tenant_id', $context['tenant']->id)
+            ->where('user_id', $existingUser->id)
+            ->firstOrFail();
+
+        $this->assertSame('active', $membership->status);
+
         $this->assertDatabaseHas('tenant_users', [
             'tenant_id' => $context['tenant']->id,
             'user_id' => $existingUser->id,
@@ -764,6 +874,23 @@ class StaffApiTest extends TestCase
                 $result['invitation']['id']
             )->accepted_at
         );
+
+        // The owner receives the notification about the new collaborator.
+        $this->assertDatabaseHas('notifications', [
+            'tenant_id' => $context['tenant']->id,
+            'user_id' => $context['user']->id,
+            'type' => 'staff',
+            'event_key' => 'staff-membership:'.$membership->id.':accepted',
+        ]);
+
+        // The existing collaborator does not receive their own notification.
+        $this->assertDatabaseMissing('notifications', [
+            'tenant_id' => $context['tenant']->id,
+            'user_id' => $existingUser->id,
+            'event_key' => 'staff-membership:'.$membership->id.':accepted',
+        ]);
+
+        $this->assertDatabaseCount('notifications', 1);
     }
 
     /**
@@ -806,6 +933,8 @@ class StaffApiTest extends TestCase
                 $result['invitation']['id']
             )->accepted_at
         );
+
+        $this->assertDatabaseCount('notifications', 0);
     }
 
     /**
@@ -838,6 +967,8 @@ class StaffApiTest extends TestCase
         $this->assertDatabaseMissing('users', [
             'email' => 'expired@staff-test.example',
         ]);
+
+        $this->assertDatabaseCount('notifications', 0);
     }
 
     /**
@@ -869,5 +1000,7 @@ class StaffApiTest extends TestCase
         $this->assertDatabaseMissing('users', [
             'email' => 'revoked@staff-test.example',
         ]);
+
+        $this->assertDatabaseCount('notifications', 0);
     }
 }

@@ -73,7 +73,6 @@ class PermissionSeeder extends Seeder
                 'slug' => 'rooms.block',
                 'description' => 'Gestire blocchi temporanei delle sale.',
             ],
-
             [
                 'name' => 'Visualizzare sale',
                 'slug' => 'rooms.view',
@@ -116,6 +115,7 @@ class PermissionSeeder extends Seeder
                 'slug' => 'equipment.status.update',
                 'description' => 'Aggiornare lo stato operativo delle attrezzature.',
             ],
+
             // Equipment maintenance permissions.
             [
                 'name' => 'Visualizzare manutenzioni',
@@ -401,8 +401,25 @@ class PermissionSeeder extends Seeder
                 'slug' => 'staff.invitations.revoke',
                 'description' => 'Revocare inviti ancora non accettati.',
             ],
+
+            // Notification center permissions.
+            [
+                'name' => 'Visualizzare notifiche',
+                'slug' => 'notifications.view',
+                'description' => 'Consultare le notifiche personali dello studio.',
+            ],
+            [
+                'name' => 'Gestire notifiche personali',
+                'slug' => 'notifications.manage',
+                'description' => 'Segnare come lette, ripristinare ed eliminare le proprie notifiche.',
+            ],
         ];
 
+        /*
+         * Sensitive clinical permissions.
+         *
+         * This array must contain permission slugs only.
+         */
         $clinicalPermissionSlugs = [
             'clinical.records.view',
             'clinical.records.create',
@@ -475,6 +492,8 @@ class PermissionSeeder extends Seeder
                     'treatments.catalog.view',
                     'inventory.view',
                     'inventory.movements.view',
+                    'notifications.view',
+                    'notifications.manage',
                     ...$clinicalPermissionSlugs,
                 ],
 
@@ -498,6 +517,8 @@ class PermissionSeeder extends Seeder
                     'treatments.catalog.view',
                     'inventory.view',
                     'inventory.movements.view',
+                    'notifications.view',
+                    'notifications.manage',
                 ],
 
                 'assistant' => [
@@ -509,6 +530,8 @@ class PermissionSeeder extends Seeder
                     'patients.view',
                     'inventory.view',
                     'inventory.movements.view',
+                    'notifications.view',
+                    'notifications.manage',
                 ],
 
                 'receptionist' => [
@@ -521,6 +544,8 @@ class PermissionSeeder extends Seeder
                     'patients.view',
                     'patients.create',
                     'patients.update',
+                    'notifications.view',
+                    'notifications.manage',
                 ],
 
                 'accountant' => [
@@ -541,6 +566,8 @@ class PermissionSeeder extends Seeder
                     'payments.status.update',
                     'payments.refunds.create',
                     'payments.refunds.status.update',
+                    'notifications.view',
+                    'notifications.manage',
                 ],
             ];
 
