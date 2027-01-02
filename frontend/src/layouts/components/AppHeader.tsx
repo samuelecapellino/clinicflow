@@ -11,6 +11,7 @@ import {
 import { Link, useLocation, useNavigate } from 'react-router'
 
 import { useAuth } from '../../app/providers/AuthProvider'
+import { useNotificationsCenter } from '../../features/notifications/context/NotificationsProvider'
 
 interface AppHeaderProps {
     onOpenMobileMenu: () => void
@@ -46,6 +47,8 @@ export function AppHeader({
     const { user, logout } = useAuth()
     const navigate = useNavigate()
     const location = useLocation()
+
+    const { unreadCount } = useNotificationsCenter()
 
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
     const [isLoggingOut, setIsLoggingOut] = useState(false)
@@ -137,11 +140,31 @@ export function AppHeader({
                 {/* Notifications */}
                 <Link
                     to="/notifications"
-                    aria-label="Apri notifiche"
-                    title="Notifiche"
+                    aria-label={
+                        unreadCount > 0
+                            ? `Apri notifiche: ${unreadCount} non lette`
+                            : 'Apri notifiche'
+                    }
+                    title={
+                        unreadCount > 0
+                            ? `${unreadCount} notifiche non lette`
+                            : 'Notifiche'
+                    }
                     className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-outline bg-white/[0.03] text-content-muted transition hover:bg-white/[0.07] hover:text-white"
                 >
                     <Bell size={19} />
+
+                    {unreadCount > 0 && (
+                        <span className="
+                            absolute -right-1.5 -top-1.5 flex h-5 min-w-5
+                            items-center justify-center rounded-full
+                            border-2 border-[#17152b]
+                            bg-gradient-to-r from-fuchsia-400 to-violet-400
+                            px-1 text-[9px] font-bold text-white shadow-lg
+                        ">
+                            {unreadCount > 99 ? '99+' : unreadCount}
+                        </span>
+                    )}
                 </Link>
 
                 {/* Profile menu */}
@@ -154,7 +177,7 @@ export function AppHeader({
                         aria-haspopup="menu"
                         className="flex items-center gap-2 rounded-xl border border-outline bg-white/[0.03] p-1.5 pr-2.5 transition hover:bg-white/[0.07] sm:gap-3 sm:pr-3"
                     >
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-gradient-to-br from-fuchsia-200 via-violet-200 to-cyan-200 text-xs font-bold text-[#29244f] ">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/30 bg-gradient-to-br from-fuchsia-200 via-violet-200 to-cyan-200 text-xs font-bold text-[#29244f]">
                             {initials}
                         </div>
 
@@ -170,8 +193,9 @@ export function AppHeader({
 
                         <ChevronDown
                             size={15}
-                            className={`hidden text-content-subtle transition sm:block ${isProfileMenuOpen ? 'rotate-180' : ''
-                                }`}
+                            className={`hidden text-content-subtle transition sm:block ${
+                                isProfileMenuOpen ? 'rotate-180' : ''
+                            }`}
                         />
                     </button>
 

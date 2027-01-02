@@ -18,6 +18,7 @@ class Notification extends Model
         'tenant_id',
         'user_id',
         'type',
+        'event_key',
         'title',
         'message',
         'data',

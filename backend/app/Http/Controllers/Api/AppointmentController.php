@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\TenantUser;
 use App\Services\AppointmentService;
+use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,7 +17,8 @@ class AppointmentController extends Controller
      */
     public function store(
         Request $request,
-        AppointmentService $appointmentService
+        AppointmentService $appointmentService,
+        NotificationService $notificationService
     ): JsonResponse {
         $data = $request->validate([
             'patient_id' => [
@@ -90,17 +92,17 @@ class AppointmentController extends Controller
             ],
 
             'equipment_ids' => [
-    'sometimes',
-    'array',
-    'max:10',
-],
+                'sometimes',
+                'array',
+                'max:10',
+            ],
 
-'equipment_ids.*' => [
-    'required',
-    'integer',
-    'min:1',
-    'distinct',
-],
+            'equipment_ids.*' => [
+                'required',
+                'integer',
+                'min:1',
+                'distinct',
+            ],
         ]);
 
         $membership = $this->activeMembership($request);
@@ -109,6 +111,23 @@ class AppointmentController extends Controller
             $membership,
             $request->user(),
             $data
+        );
+
+        $notificationService->notifyByPermissionSafely(
+            (int) $membership->tenant_id,
+            'calendar.view',
+            [
+                'type' => 'appointment',
+                'title' => 'Nuovo appuntamento in calendario',
+                'message' => 'È stato inserito un nuovo appuntamento.',
+                'data' => [
+                    'appointment_id' => (int) $appointment['id'],
+                    'status' => $appointment['status'],
+                    'start_at' => $appointment['start_at'],
+                ],
+            ],
+            'appointment:'.$appointment['id'].':created',
+            (int) $request->user()->id
         );
 
         return response()->json([
@@ -179,17 +198,17 @@ class AppointmentController extends Controller
                 'max:1000',
             ],
             'equipment_ids' => [
-    'sometimes',
-    'array',
-    'max:10',
-],
+                'sometimes',
+                'array',
+                'max:10',
+            ],
 
-'equipment_ids.*' => [
-    'required',
-    'integer',
-    'min:1',
-    'distinct',
-],
+            'equipment_ids.*' => [
+                'required',
+                'integer',
+                'min:1',
+                'distinct',
+            ],
         ]);
 
         $membership = $this->activeMembership($request);
@@ -212,7 +231,8 @@ class AppointmentController extends Controller
     public function updateStatus(
         Request $request,
         int $appointment,
-        AppointmentService $appointmentService
+        AppointmentService $appointmentService,
+        NotificationService $notificationService
     ): JsonResponse {
         $data = $request->validate([
             'status' => [
@@ -236,6 +256,25 @@ class AppointmentController extends Controller
             $data['status']
         );
 
+        if ($data['status'] === 'confirmed') {
+            $notificationService->notifyByPermissionSafely(
+                (int) $membership->tenant_id,
+                'calendar.view',
+                [
+                    'type' => 'appointment',
+                    'title' => 'Appuntamento confermato',
+                    'message' => 'Un appuntamento è stato confermato.',
+                    'data' => [
+                        'appointment_id' => (int) $updatedAppointment['id'],
+                        'status' => $updatedAppointment['status'],
+                        'start_at' => $updatedAppointment['start_at'],
+                    ],
+                ],
+                'appointment:'.$updatedAppointment['id'].':confirmed',
+                (int) $request->user()->id
+            );
+        }
+
         return response()->json([
             'message' => 'Stato dell’appuntamento aggiornato.',
             'appointment' => $updatedAppointment,
@@ -248,7 +287,8 @@ class AppointmentController extends Controller
     public function destroy(
         Request $request,
         int $appointment,
-        AppointmentService $appointmentService
+        AppointmentService $appointmentService,
+        NotificationService $notificationService
     ): JsonResponse {
         $data = $request->validate([
             'cancellation_reason' => [
@@ -265,6 +305,22 @@ class AppointmentController extends Controller
             $membership,
             $appointment,
             $data['cancellation_reason'] ?? null
+        );
+
+        $notificationService->notifyByPermissionSafely(
+            (int) $membership->tenant_id,
+            'calendar.view',
+            [
+                'type' => 'appointment',
+                'title' => 'Appuntamento cancellato',
+                'message' => 'Un appuntamento presente in calendario è stato cancellato.',
+                'data' => [
+                    'appointment_id' => (int) $cancelledAppointment['id'],
+                    'status' => $cancelledAppointment['status'],
+                ],
+            ],
+            'appointment:'.$cancelledAppointment['id'].':cancelled',
+            (int) $request->user()->id
         );
 
         return response()->json([

@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\InventoryCategoryController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\InventoryItemController;
 use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OdontogramController;
 use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\PatientTreatmentController;
@@ -988,5 +989,59 @@ Route::middleware([
     ])
         ->middleware('tenant.permission:staff.status.update')
         ->name('api.staff.status');
+
+    /*
+|--------------------------------------------------------------------------
+| Notification center
+|--------------------------------------------------------------------------
+*/
+
+    // Unread notifications count.
+    Route::get('/notifications/unread-count', [
+        NotificationController::class,
+        'unreadCount',
+    ])
+        ->middleware('tenant.permission:notifications.view')
+        ->name('api.notifications.unread-count');
+
+    // Notification directory.
+    Route::get('/notifications', [
+        NotificationController::class,
+        'index',
+    ])
+        ->middleware('tenant.permission:notifications.view')
+        ->name('api.notifications.index');
+
+    // Mark all notifications as read.
+    Route::patch('/notifications/read-all', [
+        NotificationController::class,
+        'markAllAsRead',
+    ])
+        ->middleware('tenant.permission:notifications.manage')
+        ->name('api.notifications.read-all');
+
+    // Mark one notification as read.
+    Route::patch('/notifications/{notification}/read', [
+        NotificationController::class,
+        'markAsRead',
+    ])
+        ->middleware('tenant.permission:notifications.manage')
+        ->name('api.notifications.read');
+
+    // Mark one notification as unread.
+    Route::patch('/notifications/{notification}/unread', [
+        NotificationController::class,
+        'markAsUnread',
+    ])
+        ->middleware('tenant.permission:notifications.manage')
+        ->name('api.notifications.unread');
+
+    // Delete one notification.
+    Route::delete('/notifications/{notification}', [
+        NotificationController::class,
+        'destroy',
+    ])
+        ->middleware('tenant.permission:notifications.manage')
+        ->name('api.notifications.destroy');
 
 });

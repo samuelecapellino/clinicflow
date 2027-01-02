@@ -3,17 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\StaffInvitationMail;
 use App\Models\Role;
+use App\Models\Tenant;
 use App\Models\TenantUser;
+use App\Models\User;
+use App\Services\NotificationService;
 use App\Services\StaffService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
-use App\Mail\StaffInvitationMail;
-use App\Models\Tenant;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Carbon;
 use Throwable;
 
 class StaffController extends Controller
@@ -224,144 +226,176 @@ class StaffController extends Controller
     }
 
     /**
-     * Create an invitation.
+     * Create an invitation and send it to the invited email address.
      *
-     * The plain token is returned once so the frontend can construct
-     * the invitation link. The database stores only its hash.
+     * The plain token is never stored in notifications or logs.
      */
-    /**
- * Create an invitation and send it to the invited email address.
- *
- * The plain token is never returned through the API.
- */
-public function storeInvitation(
-    Request $request,
-    StaffService $staffService
-): JsonResponse {
-    $data = $request->validate([
-        'first_name' => [
-            'required',
-            'string',
-            'max:100',
-        ],
-        'last_name' => [
-            'required',
-            'string',
-            'max:100',
-        ],
-        'email' => [
-            'required',
-            'email',
-            'max:255',
-        ],
-        'phone' => [
-            'sometimes',
-            'nullable',
-            'string',
-            'max:40',
-        ],
-        'role_id' => [
-            'required',
-            'integer',
-            'min:1',
-        ],
-        'professional_license_number' => [
-            'sometimes',
-            'nullable',
-            'string',
-            'max:100',
-        ],
-        'specialization' => [
-            'sometimes',
-            'nullable',
-            'string',
-            'max:150',
-        ],
-        'biography' => [
-            'sometimes',
-            'nullable',
-            'string',
-            'max:5000',
-        ],
-        'calendar_color' => [
-            'sometimes',
-            'nullable',
-            'regex:/^#[0-9A-Fa-f]{6}$/',
-        ],
-    ]);
+    public function storeInvitation(
+        Request $request,
+        StaffService $staffService,
+        NotificationService $notificationService
+    ): JsonResponse {
+        $data = $request->validate([
+            'first_name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+            'last_name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+            ],
+            'phone' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:40',
+            ],
+            'role_id' => [
+                'required',
+                'integer',
+                'min:1',
+            ],
+            'professional_license_number' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:100',
+            ],
+            'specialization' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:150',
+            ],
+            'biography' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:5000',
+            ],
+            'calendar_color' => [
+                'sometimes',
+                'nullable',
+                'regex:/^#[0-9A-Fa-f]{6}$/',
+            ],
+        ]);
 
-    $membership = $this->membership($request);
+        $membership = $this->membership($request);
 
-    $result = $staffService->createInvitation(
-        $membership,
-        $request->user(),
-        $data
-    );
-
-    $invitation = $result['invitation'];
-
-    $tenant = Tenant::query()
-        ->whereKey($membership->tenant_id)
-        ->firstOrFail();
-
-    $frontendUrl = rtrim(
-        (string) config('app.frontend_url'),
-        '/'
-    );
-
-    $acceptanceUrl = $frontendUrl
-        . '/accept-invitation?token='
-        . rawurlencode($result['token']);
-
-    try {
-        Mail::to($invitation['email'])->send(
-            new StaffInvitationMail(
-                firstName: $invitation['first_name'],
-                studioName: $tenant->name,
-                roleName: $invitation['role']['name'] ?? 'Collaboratore',
-                acceptanceUrl: $acceptanceUrl,
-                expiresAt: Carbon::parse(
-                    $invitation['expires_at']
-                )->format('d/m/Y H:i')
-            )
+        $result = $staffService->createInvitation(
+            $membership,
+            $request->user(),
+            $data
         );
-    } catch (Throwable $exception) {
-        report($exception);
 
-        // Invalidate the invitation if email delivery fails.
+        $invitation = $result['invitation'];
+
+        $tenant = Tenant::query()
+            ->whereKey($membership->tenant_id)
+            ->firstOrFail();
+
+        $frontendUrl = rtrim(
+            (string) config('app.frontend_url'),
+            '/'
+        );
+
+        $acceptanceUrl = $frontendUrl
+            .'/accept-invitation?token='
+            .rawurlencode($result['token']);
+
         try {
-            $staffService->revokeInvitation(
-                $membership,
-                (int) $invitation['id']
+            Mail::to($invitation['email'])->send(
+                new StaffInvitationMail(
+                    firstName: $invitation['first_name'],
+                    studioName: $tenant->name,
+                    roleName: $invitation['role']['name'] ?? 'Collaboratore',
+                    acceptanceUrl: $acceptanceUrl,
+                    expiresAt: Carbon::parse(
+                        $invitation['expires_at']
+                    )->format('d/m/Y H:i')
+                )
             );
-        } catch (Throwable $revokeException) {
-            report($revokeException);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            // Invalidate the invitation if email delivery fails.
+            try {
+                $staffService->revokeInvitation(
+                    $membership,
+                    (int) $invitation['id']
+                );
+            } catch (Throwable $revokeException) {
+                report($revokeException);
+            }
+
+            return response()->json([
+                'message' => 'Non è stato possibile inviare l’email. L’invito è stato invalidato: puoi crearne uno nuovo.',
+            ], 503);
         }
 
+        // Notify authorized studio members only after successful email delivery.
+        $notificationService->notifyByPermissionSafely(
+            (int) $membership->tenant_id,
+            'staff.view',
+            [
+                'type' => 'staff',
+                'title' => 'Nuovo invito al personale',
+                'message' => 'È stato inviato un invito per un nuovo collaboratore.',
+                'data' => [
+                    'invitation_id' => (int) $invitation['id'],
+                ],
+            ],
+            'staff-invitation:'.$invitation['id'].':created',
+            (int) $request->user()->id
+        );
+
         return response()->json([
-            'message' => 'Non è stato possibile inviare l’email. L’invito è stato invalidato: puoi crearne uno nuovo.',
-        ], 503);
+            'message' => 'Invito creato e inviato correttamente.',
+            'invitation' => $invitation,
+        ], 201);
     }
 
-    return response()->json([
-        'message' => 'Invito creato e inviato correttamente.',
-        'invitation' => $invitation,
-    ], 201);
-}
     /**
      * Revoke an invitation.
      */
     public function revokeInvitation(
         Request $request,
         int $invitation,
-        StaffService $staffService
+        StaffService $staffService,
+        NotificationService $notificationService
     ): JsonResponse {
+        $membership = $this->membership($request);
+
+        $revokedInvitation = $staffService->revokeInvitation(
+            $membership,
+            $invitation
+        );
+
+        $notificationService->notifyByPermissionSafely(
+            (int) $membership->tenant_id,
+            'staff.view',
+            [
+                'type' => 'staff',
+                'title' => 'Invito al personale revocato',
+                'message' => 'Un invito per un nuovo collaboratore è stato revocato.',
+                'data' => [
+                    'invitation_id' => $invitation,
+                ],
+            ],
+            'staff-invitation:'.$invitation.':revoked',
+            (int) $request->user()->id
+        );
+
         return response()->json([
             'message' => 'Invito revocato.',
-            'invitation' => $staffService->revokeInvitation(
-                $this->membership($request),
-                $invitation
-            ),
+            'invitation' => $revokedInvitation,
         ]);
     }
 
@@ -372,7 +406,8 @@ public function storeInvitation(
      */
     public function accept(
         Request $request,
-        StaffService $staffService
+        StaffService $staffService,
+        NotificationService $notificationService
     ): JsonResponse {
         $data = $request->validate([
             'token' => [
@@ -395,6 +430,12 @@ public function storeInvitation(
             $data['password']
         );
 
+        // The membership has already been created successfully.
+        $this->notifyMembershipAccepted(
+            $user,
+            $notificationService
+        );
+
         return response()->json([
             'message' => 'Invito accettato. Ora puoi accedere a ClinicFlow.',
             'user' => [
@@ -410,7 +451,8 @@ public function storeInvitation(
      */
     public function acceptForAuthenticatedUser(
         Request $request,
-        StaffService $staffService
+        StaffService $staffService,
+        NotificationService $notificationService
     ): JsonResponse {
         $data = $request->validate([
             'token' => [
@@ -426,6 +468,12 @@ public function storeInvitation(
             $request->user()
         );
 
+        // The membership has already been created successfully.
+        $this->notifyMembershipAccepted(
+            $user,
+            $notificationService
+        );
+
         return response()->json([
             'message' => 'Invito accettato. Ora fai parte dello studio.',
             'user' => [
@@ -434,6 +482,46 @@ public function storeInvitation(
                 'email' => $user->email,
             ],
         ]);
+    }
+
+    /**
+     * Notify authorized studio members when an invitation is accepted.
+     *
+     * The new collaborator does not receive a notification about
+     * their own acceptance.
+     */
+    private function notifyMembershipAccepted(
+        User $user,
+        NotificationService $notificationService
+    ): void {
+        try {
+            $membership = TenantUser::query()
+                ->where('user_id', $user->id)
+                ->where('status', 'active')
+                ->first();
+
+            if ($membership === null) {
+                return;
+            }
+
+            $notificationService->notifyByPermissionSafely(
+                (int) $membership->tenant_id,
+                'staff.view',
+                [
+                    'type' => 'staff',
+                    'title' => 'Nuovo collaboratore nello studio',
+                    'message' => 'Un invito è stato accettato e un nuovo collaboratore è entrato nello studio.',
+                    'data' => [
+                        'membership_id' => (int) $membership->id,
+                    ],
+                ],
+                'staff-membership:'.$membership->id.':accepted',
+                (int) $user->id
+            );
+        } catch (Throwable $exception) {
+            // Notification failures must never undo a successful acceptance.
+            report($exception);
+        }
     }
 
     /**
